@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <%- include('partials/head') %>
+    <title>Shopping Cart - Scatch</title>
+</head>
+<body class="bg-white">
+    <!-- Navigation -->
+    <%- include('partials/navbar', { currentPage: 'cart' }) %>
+
+    <%- include('partials/flash') %>
+
+    <div class="max-w-6xl mx-auto px-6 py-12">
+        <% if (cartItems.length === 0) { %>
+            <!-- Empty Cart -->
+            <div class="text-center py-20">
+                <svg class="w-24 h-24 mx-auto text-gray-300 mb-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path>
+                </svg>
+                <h2 class="text-2xl font-semibold text-gray-900 mb-2">Your cart is empty</h2>
+                <p class="text-gray-500 mb-8">Add items to get started</p>
+                <a href="/shop" class="inline-block rounded-xl bg-black text-white px-8 py-3 hover:bg-gray-800 transition-colors">
+                    Continue Shopping
+                </a>
+            </div>
+        <% } else { %>
+            <!-- Header with Clear Cart -->
+            <div class="flex justify-between items-center mb-8">
+                <div>
+                    <h1 class="text-3xl font-semibold text-gray-900 mb-1">Shopping Cart</h1>
+                    <p class="text-gray-500 text-sm"><%= cartItems.length %> <%= cartItems.length === 1 ? 'item' : 'items' %></p>
+                </div>
+                <button 
+                    onclick="clearCart()"
+                    class="text-sm text-red-600 hover:text-red-700 font-medium flex items-center gap-2"
+                >
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                    </svg>
+                    Clear Cart
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-12">
+                <!-- Cart Items -->
+                <div class="lg:col-span-2">
+                    <div class="space-y-8">
+                        <% cartItems.forEach(function(item) { %>
+                            <div class="flex gap-6 pb-8 border-b">
+                                <!-- Image -->
+                                <div class="w-32 h-32 flex-shrink-0 rounded-lg overflow-hidden" style="background-color: <%= item.product.bgcolor || '#f5f5f5' %>;">
+                                    <% if (item.product.image) { %>
+                                        <img 
+                                            src="data:image/png;base64,<%= item.product.image.toString('base64') %>" 
+                                            alt="<%= item.product.name %>"
+                                            class="w-full h-full object-contain p-4"
+                                        />
+                                    <% } %>
+                                </div>
+
+                                <!-- Details -->
+                                <div class="flex-1 flex flex-col">
+                                    <div class="flex justify-between mb-2">
+                                        <h3 class="text-lg font-medium text-gray-900"><%= item.product.name %></h3>
+                                        <p class="text-lg font-semibold text-gray-900">₹<%= item.itemTotal %></p>
+                                    </div>
+                                    
+                                    <p class="text-sm text-gray-500 mb-4">Price: ₹<%= item.product.price %></p>
+
+                                    <div class="flex items-center justify-between mt-auto">
+                                        <!-- Quantity -->
+                                        <div class="flex items-center gap-3">
+                                            <button 
+                                                onclick="updateQuantity('<%= item.product._id %>', <%= item.quantity - 1 %>)"
+                                                class="w-8 h-8 border border-gray-300 rounded flex items-center justify-center hover:bg-gray-100 transition-colors"
+                                            >
+                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 12H4"></path>
+                                                </svg>
+                                            </button>
+                                            <span class="w-8 text-center text-sm font-medium"><%= item.quantity %></span>
+                                            <button 
+                                                onclick="updateQuantity('<%= item.product._id %>', <%= item.quantity + 1 %>)"
+                                                class="w-8 h-8 border border-gray-300 rounded flex items-center justify-center hover:bg-gray-100 transition-colors"
+                                            >
+                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                                                </svg>
+                                            </button>
+                                        </div>
+
+                                        <!-- Remove -->
+                                        <button 
+                                            onclick="removeItem('<%= item.product._id %>')"
+                                            class="text-sm text-gray-500 hover:text-red-600 transition-colors underline"
+                                        >
+                                            Remove
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        <% }); %>
+                    </div>
+
+                    <a href="/shop" class="inline-flex items-center gap-2 text-sm text-gray-600 hover:text-gray-900 mt-6">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+                        </svg>
+                        Continue Shopping
+                    </a>
+                </div>
+
+                <!-- Summary -->
+                <div class="lg:col-span-1">
+                    <div class="border rounded-lg p-6 sticky top-24">
+                        <h2 class="text-lg font-semibold text-gray-900 mb-6">Summary</h2>
+                        
+                        <div class="space-y-3 mb-6">
+                            <div class="flex justify-between text-sm">
+                                <span class="text-gray-600">Subtotal</span>
+                                <span class="text-gray-900">₹<%= subtotal %></span>
+                            </div>
+                            <div class="flex justify-between text-sm">
+                                <span class="text-gray-600">Shipping</span>
+                                <span class="text-green-600 font-medium">FREE</span>
+                            </div>
+                            <div class="flex justify-between text-sm pb-3 border-b">
+                                <span class="text-gray-600">Tax</span>
+                                <span class="text-gray-900">-</span>
+                            </div>
+                            <div class="flex justify-between items-center pt-3">
+                                <span class="text-base font-semibold text-gray-900">Total</span>
+                                <span class="text-2xl font-bold text-gray-900">₹<%= total %></span>
+                            </div>
+                        </div>
+
+                        <button class="w-full bg-black text-white py-3 hover:bg-gray-800 transition-colors mb-4">
+                            Checkout
+                        </button>
+
+                        <div class="space-y-2 pt-4 border-t text-xs text-gray-500">
+                            <div class="flex items-center gap-2">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
+                                </svg>
+                                <span>Secure checkout</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"></path>
+                                </svg>
+                                <span>Free shipping</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        <% } %>
+    </div>
+
+    <%- include('partials/footer') %>
+
+    <script src="/javascripts/common.js"></script>
+    <script src="/javascripts/cart.js"></script>
+
+</body>
+</html>

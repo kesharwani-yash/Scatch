@@ -1,0 +1,19 @@
+<nav class="border-b">
+    <div class="max-w-6xl mx-auto px-6 py-4">
+        <div class="flex justify-between items-center">
+            <a href="/shop" class="text-2xl font-bold text-gray-900">Scatch</a>
+            <div class="flex items-center gap-8">
+                <a href="/shop" class="text-sm <%= currentPage === 'shop' ? 'font-semibold text-gray-900' : 'text-gray-600' %> hover:text-gray-900">Shop</a>
+                
+                <!-- Cart with badge -->
+                <a href="/cart" class="text-sm <%= currentPage === 'cart' ? 'font-semibold text-gray-900' : 'text-gray-600' %> hover:text-gray-900 relative">
+                    Cart
+                    <span id="cart-badge" class="hidden absolute -top-2 -right-3 bg-blue-500 text-white text-xs w-5 h-5 rounded-full flex items-center justify-center">0</span>
+                </a>
+                
+                <a href="/account" class="text-sm <%= currentPage === 'account' ? 'font-semibold text-gray-900' : 'text-gray-600' %> hover:text-gray-900">Account</a>
+                <a href="/users/logout" class="text-sm text-red-600 hover:text-red-700">Logout</a>
+            </div>
+        </div>
+    </div>
+</nav>
